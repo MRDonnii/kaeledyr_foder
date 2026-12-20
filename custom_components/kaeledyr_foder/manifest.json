@@ -1,0 +1,18 @@
+{
+  "domain": "kaeledyr_foder",
+  "name": "Kæledyr & Foder",
+  "after_dependencies": [
+    "mqtt",
+    "calendar"
+  ],
+  "codeowners": [
+    "@MRDonnii"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/MRDonnii/kaeledyr_foder",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/MRDonnii/kaeledyr_foder/issues",
+  "requirements": [],
+  "version": "0.1.0b1"
+}

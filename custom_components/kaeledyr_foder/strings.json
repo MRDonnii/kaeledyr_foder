@@ -1,0 +1,223 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tilføj kæledyr",
+        "description": "Angiv basisoplysninger om kæledyret, foderbeholderen og ernæring.",
+        "data": {
+          "pet_name": "Kæledyrets navn",
+          "pet_species": "Art",
+          "birth_date": "Fødselsdag (ÅÅÅÅ-MM-DD, valgfri)",
+          "hopper_capacity_g": "Beholderkapacitet",
+          "low_food_warning_g": "Advarselsgrænse lav beholdning",
+          "daily_ration_g": "Dagsration",
+          "pet_weight_kg": "Aktuel vægt",
+          "target_weight_kg": "Målvægt",
+          "kcal_per_100g": "Foderenergi (kcal pr. 100 g)",
+          "feeding_goal": "Ernæringsmål"
+        }
+      },
+      "schedule": {
+        "title": "Fodringsskema & foderautomat",
+        "description": "Indstil fodringstider, portioner og evt. tilkobling til smart-foderautomat.",
+        "data": {
+          "morning_time": "Morgenfodring (TT:MM)",
+          "midday_time": "Middagsfodring (TT:MM)",
+          "evening_time": "Aftenfodring (TT:MM)",
+          "portions_per_meal": "Portioner pr. måltid",
+          "portion_weight_g": "Portionsvægt",
+          "feeding_tolerance_g": "Tolerance ved fodringsmåling",
+          "feeder_weight_entity": "Foderautomat dagsforbrug-sensor (valgfri)",
+          "feeder_portion_weight_entity": "Foderautomat portionsvægt-entitet (valgfri)",
+          "feeder_mqtt_topic": "Foderautomat MQTT set-topic (valgfri)",
+          "enable_heat_cycle": "Aktivér løbetidscyklus-tracker"
+        }
+      },
+      "heat_cycle": {
+        "title": "Løbetidscyklus",
+        "description": "Indstil estimeret interval, varighed og evt. kalender til løbetid.",
+        "data": {
+          "heat_last_start": "Sidste løbetids startdato (ÅÅÅÅ-MM-DD, valgfri)",
+          "heat_interval_months": "Estimeret interval (måneder)",
+          "heat_duration_days": "Estimeret varighed (dage)",
+          "heat_calendar_entity": "Kalender til løbetidsbegivenheder (valgfri)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Indtast et gyldigt navn til kæledyret.",
+      "invalid_time": "Brug formatet TT:MM (f.eks. 07:35).",
+      "invalid_date": "Brug datoformatet ÅÅÅÅ-MM-DD (f.eks. 2026-05-01)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indstillinger for Kæledyr & Foder",
+        "description": "Tilpas fodringstider, foderenergi, smart-foderautomat og løbetidstracker.",
+        "data": {
+          "birth_date": "Fødselsdag (ÅÅÅÅ-MM-DD, valgfri)",
+          "kcal_per_100g": "Foderenergi (kcal pr. 100 g)",
+          "morning_time": "Morgenfodring (TT:MM)",
+          "midday_time": "Middagsfodring (TT:MM)",
+          "evening_time": "Aftenfodring (TT:MM)",
+          "portion_weight_g": "Portionsvægt",
+          "feeding_tolerance_g": "Tolerance ved fodringsmåling",
+          "feeder_weight_entity": "Foderautomat dagsforbrug-sensor (valgfri)",
+          "feeder_portion_weight_entity": "Foderautomat portionsvægt-entitet (valgfri)",
+          "feeder_mqtt_topic": "Foderautomat MQTT set-topic (valgfri)",
+          "enable_heat_cycle": "Aktivér løbetidscyklus-tracker"
+        }
+      },
+      "heat_cycle": {
+        "title": "Løbetidscyklus",
+        "description": "Tilpas interval, varighed og evt. kalender til løbetid.",
+        "data": {
+          "heat_last_start": "Sidste løbetids startdato (ÅÅÅÅ-MM-DD, valgfri)",
+          "heat_interval_months": "Estimeret interval (måneder)",
+          "heat_duration_days": "Estimeret varighed (dage)",
+          "heat_calendar_entity": "Kalender til løbetidsbegivenheder (valgfri)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time": "Brug formatet TT:MM (f.eks. 07:35).",
+      "invalid_date": "Brug datoformatet ÅÅÅÅ-MM-DD (f.eks. 2026-05-01)."
+    }
+  },
+  "selector": {
+    "pet_species": {
+      "options": {
+        "dog": "Hund",
+        "cat": "Kat",
+        "other": "Andet kæledyr"
+      }
+    },
+    "feeding_goal": {
+      "options": {
+        "lose_weight": "Tabe sig",
+        "maintain": "Holde vægten",
+        "active": "Aktiv"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "hopper_remaining": {
+        "name": "Foderbeholder beholdning"
+      },
+      "hopper_percent": {
+        "name": "Foderbeholder procent"
+      },
+      "hopper_status": {
+        "name": "Foderbeholder status",
+        "state": {
+          "good": "God",
+          "medium": "Medium",
+          "low": "Lav",
+          "critical": "Kritisk"
+        }
+      },
+      "days_remaining": {
+        "name": "Dage tilbage i beholder"
+      },
+      "fed_today": {
+        "name": "Fodret i dag"
+      },
+      "feedings_today": {
+        "name": "Fodringer i dag"
+      },
+      "next_feeding": {
+        "name": "Næste fodring"
+      },
+      "recommended_daily_ration": {
+        "name": "Anbefalet dagsration"
+      },
+      "heat_cycle_status": {
+        "name": "Løbetidsstatus",
+        "state": {
+          "unknown": "Ukendt",
+          "inactive": "Ikke i løbetid",
+          "proestrus": "Blødning (proøstrus)",
+          "estrus": "Mest frugtbar (østrus)",
+          "late": "Sidste del"
+        }
+      },
+      "days_until_next_heat": {
+        "name": "Dage til næste løbetid"
+      }
+    },
+    "binary_sensor": {
+      "low_food": {
+        "name": "Lav foderbeholdning"
+      },
+      "heat_cycle_active": {
+        "name": "Aktiv løbetid"
+      }
+    },
+    "number": {
+      "hopper_capacity": {
+        "name": "Beholderkapacitet"
+      },
+      "daily_ration": {
+        "name": "Dagsration"
+      },
+      "portions_per_meal": {
+        "name": "Portioner pr. måltid"
+      },
+      "low_food_warning": {
+        "name": "Advarselsgrænse foder"
+      },
+      "pet_weight": {
+        "name": "Vægt"
+      },
+      "target_weight": {
+        "name": "Målvægt"
+      }
+    },
+    "switch": {
+      "schedule_enabled": {
+        "name": "Fodringsskema aktivt"
+      },
+      "morning_enabled": {
+        "name": "Morgenfodring aktiv"
+      },
+      "midday_enabled": {
+        "name": "Middagsfodring aktiv"
+      },
+      "evening_enabled": {
+        "name": "Aftenfodring aktiv"
+      },
+      "skip_morning": {
+        "name": "Spring morgen over i dag"
+      },
+      "skip_midday": {
+        "name": "Spring middag over i dag"
+      },
+      "skip_evening": {
+        "name": "Spring aften over i dag"
+      }
+    },
+    "select": {
+      "feeding_goal": {
+        "name": "Ernæringsmål",
+        "state": {
+          "lose_weight": "Tabe sig",
+          "maintain": "Holde vægten",
+          "active": "Aktiv"
+        }
+      }
+    },
+    "button": {
+      "log_feeding": {
+        "name": "Registrér fodring"
+      },
+      "refill_hopper": {
+        "name": "Fyld beholder op"
+      },
+      "start_heat_cycle": {
+        "name": "Start ny løbetid"
+      }
+    }
+  }
+}

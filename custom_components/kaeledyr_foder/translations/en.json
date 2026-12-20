@@ -1,0 +1,223 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add pet",
+        "description": "Configure basic pet profile, food hopper, and nutrition settings.",
+        "data": {
+          "pet_name": "Pet name",
+          "pet_species": "Species",
+          "birth_date": "Birth date (YYYY-MM-DD, optional)",
+          "hopper_capacity_g": "Hopper capacity",
+          "low_food_warning_g": "Low food warning threshold",
+          "daily_ration_g": "Daily ration",
+          "pet_weight_kg": "Current weight",
+          "target_weight_kg": "Target weight",
+          "kcal_per_100g": "Food energy (kcal per 100 g)",
+          "feeding_goal": "Nutrition goal"
+        }
+      },
+      "schedule": {
+        "title": "Feeding schedule & smart feeder",
+        "description": "Configure meal times, portions, and optional smart feeder links.",
+        "data": {
+          "morning_time": "Morning meal (HH:MM)",
+          "midday_time": "Midday meal (HH:MM)",
+          "evening_time": "Evening meal (HH:MM)",
+          "portions_per_meal": "Portions per meal",
+          "portion_weight_g": "Portion weight",
+          "feeding_tolerance_g": "Feeding measurement tolerance",
+          "feeder_weight_entity": "Smart feeder daily weight sensor (optional)",
+          "feeder_portion_weight_entity": "Smart feeder portion weight entity (optional)",
+          "feeder_mqtt_topic": "Smart feeder MQTT set topic (optional)",
+          "enable_heat_cycle": "Enable heat cycle tracker"
+        }
+      },
+      "heat_cycle": {
+        "title": "Heat cycle tracker",
+        "description": "Configure estimated interval, duration, and optional calendar.",
+        "data": {
+          "heat_last_start": "Last heat cycle start date (YYYY-MM-DD, optional)",
+          "heat_interval_months": "Estimated interval (months)",
+          "heat_duration_days": "Estimated duration (days)",
+          "heat_calendar_entity": "Calendar for heat cycle events (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Please enter a valid pet name.",
+      "invalid_time": "Use HH:MM format (e.g. 07:35).",
+      "invalid_date": "Use YYYY-MM-DD date format (e.g. 2026-05-01)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pet & Feeding options",
+        "description": "Adjust meal times, food energy, smart feeder links, and heat cycle tracking.",
+        "data": {
+          "birth_date": "Birth date (YYYY-MM-DD, optional)",
+          "kcal_per_100g": "Food energy (kcal per 100 g)",
+          "morning_time": "Morning meal (HH:MM)",
+          "midday_time": "Midday meal (HH:MM)",
+          "evening_time": "Evening meal (HH:MM)",
+          "portion_weight_g": "Portion weight",
+          "feeding_tolerance_g": "Feeding measurement tolerance",
+          "feeder_weight_entity": "Smart feeder daily weight sensor (optional)",
+          "feeder_portion_weight_entity": "Smart feeder portion weight entity (optional)",
+          "feeder_mqtt_topic": "Smart feeder MQTT set topic (optional)",
+          "enable_heat_cycle": "Enable heat cycle tracker"
+        }
+      },
+      "heat_cycle": {
+        "title": "Heat cycle tracker",
+        "description": "Adjust interval, duration, and optional calendar.",
+        "data": {
+          "heat_last_start": "Last heat cycle start date (YYYY-MM-DD, optional)",
+          "heat_interval_months": "Estimated interval (months)",
+          "heat_duration_days": "Estimated duration (days)",
+          "heat_calendar_entity": "Calendar for heat cycle events (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time": "Use HH:MM format (e.g. 07:35).",
+      "invalid_date": "Use YYYY-MM-DD date format (e.g. 2026-05-01)."
+    }
+  },
+  "selector": {
+    "pet_species": {
+      "options": {
+        "dog": "Dog",
+        "cat": "Cat",
+        "other": "Other pet"
+      }
+    },
+    "feeding_goal": {
+      "options": {
+        "lose_weight": "Lose weight",
+        "maintain": "Maintain weight",
+        "active": "Active"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "hopper_remaining": {
+        "name": "Hopper remaining"
+      },
+      "hopper_percent": {
+        "name": "Hopper level"
+      },
+      "hopper_status": {
+        "name": "Hopper status",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "low": "Low",
+          "critical": "Critical"
+        }
+      },
+      "days_remaining": {
+        "name": "Days remaining"
+      },
+      "fed_today": {
+        "name": "Fed today"
+      },
+      "feedings_today": {
+        "name": "Feedings today"
+      },
+      "next_feeding": {
+        "name": "Next feeding"
+      },
+      "recommended_daily_ration": {
+        "name": "Recommended daily ration"
+      },
+      "heat_cycle_status": {
+        "name": "Heat cycle status",
+        "state": {
+          "unknown": "Unknown",
+          "inactive": "Not in heat",
+          "proestrus": "Bleeding (proestrus)",
+          "estrus": "Most fertile (estrus)",
+          "late": "Late phase"
+        }
+      },
+      "days_until_next_heat": {
+        "name": "Days until next heat"
+      }
+    },
+    "binary_sensor": {
+      "low_food": {
+        "name": "Low food"
+      },
+      "heat_cycle_active": {
+        "name": "Heat cycle active"
+      }
+    },
+    "number": {
+      "hopper_capacity": {
+        "name": "Hopper capacity"
+      },
+      "daily_ration": {
+        "name": "Daily ration"
+      },
+      "portions_per_meal": {
+        "name": "Portions per meal"
+      },
+      "low_food_warning": {
+        "name": "Low food warning"
+      },
+      "pet_weight": {
+        "name": "Weight"
+      },
+      "target_weight": {
+        "name": "Target weight"
+      }
+    },
+    "switch": {
+      "schedule_enabled": {
+        "name": "Feeding schedule active"
+      },
+      "morning_enabled": {
+        "name": "Morning meal active"
+      },
+      "midday_enabled": {
+        "name": "Midday meal active"
+      },
+      "evening_enabled": {
+        "name": "Evening meal active"
+      },
+      "skip_morning": {
+        "name": "Skip morning today"
+      },
+      "skip_midday": {
+        "name": "Skip midday today"
+      },
+      "skip_evening": {
+        "name": "Skip evening today"
+      }
+    },
+    "select": {
+      "feeding_goal": {
+        "name": "Nutrition goal",
+        "state": {
+          "lose_weight": "Lose weight",
+          "maintain": "Maintain weight",
+          "active": "Active"
+        }
+      }
+    },
+    "button": {
+      "log_feeding": {
+        "name": "Log feeding"
+      },
+      "refill_hopper": {
+        "name": "Refill hopper"
+      },
+      "start_heat_cycle": {
+        "name": "Start heat cycle"
+      }
+    }
+  }
+}

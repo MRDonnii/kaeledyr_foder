@@ -1,0 +1,72 @@
+log_feeding:
+  name: Registrér fodring
+  description: Registrerer en fodring, trækker mængden fra foderbeholderen og opdaterer dagens fodringslog.
+  fields:
+    entry_id:
+      name: Kæledyr (entry_id)
+      description: Config entry ID for kæledyret. Valgfri hvis kun ét kæledyr er oprettet.
+      required: false
+      selector:
+        text:
+    grams:
+      name: Gram
+      description: Antal gram der er fodret. Hvis udeladt bruges standardmåltidet.
+      required: false
+      example: 90
+      selector:
+        number:
+          min: 1
+          max: 5000
+          step: 1
+          unit_of_measurement: g
+    meal:
+      name: Måltid
+      description: Hvilket måltid fodringen vedrører.
+      required: false
+      selector:
+        select:
+          options:
+            - morning
+            - midday
+            - evening
+            - manual
+
+refill_hopper:
+  name: Fyld foderbeholder op
+  description: Fylder foderbeholderen op til fuld kapacitet (eller tilføjer et angivet antal gram).
+  fields:
+    entry_id:
+      name: Kæledyr (entry_id)
+      description: Config entry ID for kæledyret. Valgfri hvis kun ét kæledyr er oprettet.
+      required: false
+      selector:
+        text:
+    grams:
+      name: Tilføjede gram (valgfri)
+      description: Tilføj et bestemt antal gram op til beholderens kapacitet. Lad være tom for fuld opfyldning.
+      required: false
+      example: 500
+      selector:
+        number:
+          min: 1
+          max: 20000
+          step: 10
+          unit_of_measurement: g
+
+start_heat_cycle:
+  name: Start ny løbetid
+  description: Registrerer startdato for en ny løbetid og opretter eventuelt begivenheder i den valgte kalender.
+  fields:
+    entry_id:
+      name: Kæledyr (entry_id)
+      description: Config entry ID for kæledyret. Valgfri hvis kun ét kæledyr er oprettet.
+      required: false
+      selector:
+        text:
+    start_date:
+      name: Startdato (ÅÅÅÅ-MM-DD)
+      description: Dato for første dag i løbetiden. Hvis udeladt bruges dags dato.
+      required: false
+      example: "2026-05-01"
+      selector:
+        text:
