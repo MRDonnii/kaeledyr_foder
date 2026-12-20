@@ -57,6 +57,7 @@
         "description": "Adjust meal times, food energy, smart feeder links, and heat cycle tracking.",
         "data": {
           "birth_date": "Birth date (YYYY-MM-DD, optional)",
+          "food_types": "Food types (comma-separated list, optional)",
           "kcal_per_100g": "Food energy (kcal per 100 g)",
           "morning_time": "Morning meal (HH:MM)",
           "midday_time": "Midday meal (HH:MM)",
@@ -129,6 +130,36 @@
       },
       "next_feeding": {
         "name": "Next feeding"
+      },
+      "morning_meal_status": {
+        "name": "Morning meal status",
+        "state": {
+          "pending": "Pending",
+          "done": "Done",
+          "missed": "Missed",
+          "skipped": "Skipped"
+        }
+      },
+      "midday_meal_status": {
+        "name": "Midday meal status",
+        "state": {
+          "pending": "Pending",
+          "done": "Done",
+          "missed": "Missed",
+          "skipped": "Skipped"
+        }
+      },
+      "evening_meal_status": {
+        "name": "Evening meal status",
+        "state": {
+          "pending": "Pending",
+          "done": "Done",
+          "missed": "Missed",
+          "skipped": "Skipped"
+        }
+      },
+      "age_months": {
+        "name": "Age"
       },
       "recommended_daily_ration": {
         "name": "Recommended daily ration"
@@ -206,6 +237,9 @@
           "maintain": "Maintain weight",
           "active": "Active"
         }
+      },
+      "food_type": {
+        "name": "Food type"
       }
     },
     "button": {

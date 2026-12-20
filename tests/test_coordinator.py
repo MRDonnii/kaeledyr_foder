@@ -26,7 +26,12 @@ from custom_components.kaeledyr_foder.const import (
     MEAL_STATUS_PENDING,
     MEAL_STATUS_SKIPPED,
 )
-from custom_components.kaeledyr_foder.coordinator import PetCareCoordinator, add_months_fractional
+from custom_components.kaeledyr_foder.coordinator import (
+    PetCareCoordinator,
+    add_months_fractional,
+    calculate_age_months,
+    parse_food_types,
+)
 from tests.conftest import make_mock_entry
 
 
@@ -229,3 +234,50 @@ def test_add_months_fractional_clamps_month_end() -> None:
 
     assert add_months_fractional(date(2026, 1, 31), 1.0) == date(2026, 2, 28)
     assert add_months_fractional(date(2026, 5, 1), 6.5) == date(2026, 11, 16)
+
+
+def test_age_months_and_food_type_helpers() -> None:
+    """Test age in months calculation and comma-separated food type parsing."""
+    from datetime import date
+
+    assert calculate_age_months(None, date(2026, 5, 1)) is None
+    assert calculate_age_months(date(2026, 6, 1), date(2026, 5, 1)) is None
+    assert calculate_age_months(date(2024, 5, 15), date(2026, 5, 10)) == 23
+    assert calculate_age_months(date(2024, 5, 15), date(2026, 5, 15)) == 24
+
+    assert parse_food_types(None) == ["Standard", "Puppy", "Adult", "Light", "Senior"]
+    assert parse_food_types("") == ["Standard", "Puppy", "Adult", "Light", "Senior"]
+    assert parse_food_types(" Dry, Wet , Light, Dry ") == ["Dry", "Wet", "Light"]
+
+
+async def test_meal_status_persistence_and_midnight_reset(hass: HomeAssistant) -> None:
+    """Test meal status persistence across reload, log_feeding sync, and midnight reset."""
+    entry = make_mock_entry(entry_id="persist_pet", food_types="Standard, Sensitive, Senior")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    coord: PetCareCoordinator = hass.data[DOMAIN][entry.entry_id]
+    await coord.async_set_meal_status(MEAL_MORNING, MEAL_STATUS_PENDING)
+    await coord.async_log_feeding(grams=90.0, meal=MEAL_EVENING)
+    await coord.async_set_food_type("Sensitive")
+
+    assert coord.data.meal_statuses[MEAL_MORNING] == MEAL_STATUS_PENDING
+    assert coord.data.meal_statuses[MEAL_EVENING] == MEAL_STATUS_DONE
+    assert coord.data.food_type == "Sensitive"
+
+    # Reload config entry -> state must be restored from persistent storage
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    reloaded: PetCareCoordinator = hass.data[DOMAIN][entry.entry_id]
+    assert reloaded.data.meal_statuses[MEAL_MORNING] == MEAL_STATUS_PENDING
+    assert reloaded.data.meal_statuses[MEAL_EVENING] == MEAL_STATUS_DONE
+    assert reloaded.data.food_type == "Sensitive"
+
+    # Midnight reset brings all meal statuses back to pending
+    await reloaded.async_reset_daily_counters()
+    snap = reloaded.build_snapshot(now=datetime(2026, 5, 1, 6, 0, tzinfo=UTC))
+    assert snap.meal_statuses[MEAL_MORNING] == MEAL_STATUS_PENDING
+    assert snap.meal_statuses[MEAL_MIDDAY] == MEAL_STATUS_PENDING
+    assert snap.meal_statuses[MEAL_EVENING] == MEAL_STATUS_PENDING

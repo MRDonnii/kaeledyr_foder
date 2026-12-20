@@ -57,6 +57,7 @@
         "description": "Tilpas fodringstider, foderenergi, smart-foderautomat og løbetidstracker.",
         "data": {
           "birth_date": "Fødselsdag (ÅÅÅÅ-MM-DD, valgfri)",
+          "food_types": "Fodertyper (kommasepareret liste, valgfri)",
           "kcal_per_100g": "Foderenergi (kcal pr. 100 g)",
           "morning_time": "Morgenfodring (TT:MM)",
           "midday_time": "Middagsfodring (TT:MM)",
@@ -129,6 +130,36 @@
       },
       "next_feeding": {
         "name": "Næste fodring"
+      },
+      "morning_meal_status": {
+        "name": "Morgenmåltid status",
+        "state": {
+          "pending": "Afventer",
+          "done": "Fodret",
+          "missed": "Misset",
+          "skipped": "Sprunget over"
+        }
+      },
+      "midday_meal_status": {
+        "name": "Middagsmåltid status",
+        "state": {
+          "pending": "Afventer",
+          "done": "Fodret",
+          "missed": "Misset",
+          "skipped": "Sprunget over"
+        }
+      },
+      "evening_meal_status": {
+        "name": "Aftenmåltid status",
+        "state": {
+          "pending": "Afventer",
+          "done": "Fodret",
+          "missed": "Misset",
+          "skipped": "Sprunget over"
+        }
+      },
+      "age_months": {
+        "name": "Alder"
       },
       "recommended_daily_ration": {
         "name": "Anbefalet dagsration"
@@ -206,6 +237,9 @@
           "maintain": "Holde vægten",
           "active": "Aktiv"
         }
+      },
+      "food_type": {
+        "name": "Fodertype"
       }
     },
     "button": {

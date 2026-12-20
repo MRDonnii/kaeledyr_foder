@@ -17,7 +17,15 @@ from homeassistant.const import PERCENTAGE, UnitOfMass, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, HEAT_PHASE_OPTIONS, HOPPER_STATUS_OPTIONS
+from .const import (
+    DOMAIN,
+    HEAT_PHASE_OPTIONS,
+    HOPPER_STATUS_OPTIONS,
+    MEAL_EVENING,
+    MEAL_MIDDAY,
+    MEAL_MORNING,
+    MEAL_STATUS_OPTIONS,
+)
 from .coordinator import PetCareCoordinator, PetCareSnapshot
 from .entity import PetCareEntity
 
@@ -29,6 +37,22 @@ class PetCareSensorDescription(SensorEntityDescription):
     value_fn: Callable[[PetCareSnapshot], Any]
     attrs_fn: Callable[[PetCareSnapshot], dict[str, Any]] | None = None
     requires_heat_cycle: bool = False
+
+
+def _meal_status_value(snapshot: PetCareSnapshot, meal: str) -> str | None:
+    """Return meal status enum value or None if the meal is disabled."""
+    status = snapshot.meal_statuses.get(meal)
+    return status if status in MEAL_STATUS_OPTIONS else None
+
+
+def _meal_status_attrs(snapshot: PetCareSnapshot, meal: str) -> dict[str, Any]:
+    """Return meal schedule metadata for a meal status sensor."""
+    return {
+        "meal_time": snapshot.meal_times.get(meal),
+        "enabled": snapshot.meals_enabled.get(meal, False),
+        "skipped_today": snapshot.meals_skipped_today.get(meal, False),
+        "schedule_enabled": snapshot.schedule_enabled,
+    }
 
 
 SENSOR_DESCRIPTIONS: tuple[PetCareSensorDescription, ...] = (
@@ -124,6 +148,38 @@ SENSOR_DESCRIPTIONS: tuple[PetCareSensorDescription, ...] = (
             "schedule_enabled": s.schedule_enabled,
             "meal_times": s.meal_times,
         },
+    ),
+    PetCareSensorDescription(
+        key="morning_meal_status",
+        icon="mdi:weather-sunset-up",
+        device_class=SensorDeviceClass.ENUM,
+        options=MEAL_STATUS_OPTIONS,
+        value_fn=lambda s: _meal_status_value(s, MEAL_MORNING),
+        attrs_fn=lambda s: _meal_status_attrs(s, MEAL_MORNING),
+    ),
+    PetCareSensorDescription(
+        key="midday_meal_status",
+        icon="mdi:white-balance-sunny",
+        device_class=SensorDeviceClass.ENUM,
+        options=MEAL_STATUS_OPTIONS,
+        value_fn=lambda s: _meal_status_value(s, MEAL_MIDDAY),
+        attrs_fn=lambda s: _meal_status_attrs(s, MEAL_MIDDAY),
+    ),
+    PetCareSensorDescription(
+        key="evening_meal_status",
+        icon="mdi:weather-sunset-down",
+        device_class=SensorDeviceClass.ENUM,
+        options=MEAL_STATUS_OPTIONS,
+        value_fn=lambda s: _meal_status_value(s, MEAL_EVENING),
+        attrs_fn=lambda s: _meal_status_attrs(s, MEAL_EVENING),
+    ),
+    PetCareSensorDescription(
+        key="age_months",
+        icon="mdi:cake-variant",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.MONTHS,
+        suggested_display_precision=0,
+        value_fn=lambda s: s.age_months,
     ),
     PetCareSensorDescription(
         key="recommended_daily_ration",

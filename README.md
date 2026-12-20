@@ -74,6 +74,10 @@ Alle entiteter oprettes under enheden for det enkelte kæledyr:
 | `Fodret i dag` | Samlet registreret mængde i dag (`g`) inkl. måltidsstatus og dagens log i attributter |
 | `Fodringer i dag` | Antal registrerede fodringer i dag |
 | `Næste fodring` | Næste planlagte fodringstidspunkt (`TT:MM`) med måltid, gram og portioner i attributter |
+| `Morgenmåltid status` | Status for morgenmåltid (`pending`, `done`, `missed` eller `skipped`) |
+| `Middagsmåltid status` | Status for middagsmåltid (`pending`, `done`, `missed` eller `skipped`) |
+| `Aftenmåltid status` | Status for aftenmåltid (`pending`, `done`, `missed` eller `skipped`) |
+| `Alder` | Kæledyrets alder i hele måneder beregnet ud fra valgfri fødselsdag |
 | `Anbefalet dagsration` | RER-beregnet anbefalet dagsration (`g`) med kcal og afvigelse i attributter |
 | `Løbetidsstatus` *(valgfri)* | `unknown`, `inactive`, `proestrus`, `estrus` eller `late` |
 | `Dage til næste løbetid` *(valgfri)* | Estimerede dage til næste løbetid (`d`) |
@@ -99,6 +103,7 @@ Alle entiteter oprettes under enheden for det enkelte kæledyr:
 
 ### Valg (`select`)
 - `Ernæringsmål` (`Tabe sig`, `Holde vægten`, `Aktiv`)
+- `Fodertype` (standard: `Standard`, `Puppy`, `Adult`, `Light`, `Senior` — eller egen kommasepareret liste under **Konfigurer**)
 
 ### Knapper (`button`)
 - `Registrér fodring` — registrerer ét standardmåltid og trækker fra beholderen
@@ -109,7 +114,8 @@ Alle entiteter oprettes under enheden for det enkelte kæledyr:
 
 ## Tjenester (Services)
 
-- **`kaeledyr_foder.log_feeding`**: Registrér en fodring (valgfri `grams`, `meal` og `entry_id`).
+- **`kaeledyr_foder.log_feeding`**: Registrér en fodring (valgfri `grams`, `meal` og `entry_id`). Når `meal` (`morning`/`midday`/`evening`) angives, sættes måltidsstatus automatisk til `done`.
+- **`kaeledyr_foder.set_meal_status`**: Sæt status for et måltid (`meal`: `morning`/`midday`/`evening`, `status`: `pending`/`done`/`missed`/`skipped`, valgfri `entry_id`).
 - **`kaeledyr_foder.refill_hopper`**: Fyld beholder op til kapacitet eller tilføj `grams` (valgfri `entry_id`).
 - **`kaeledyr_foder.start_heat_cycle`**: Registrér startdato for løbetid (valgfri `start_date` i `ÅÅÅÅ-MM-DD` og `entry_id`).
 

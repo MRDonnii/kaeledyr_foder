@@ -15,11 +15,14 @@ from .const import (
     ATTR_GRAMS,
     ATTR_MEAL,
     ATTR_START_DATE,
+    ATTR_STATUS,
     DOMAIN,
     MEAL_ORDER,
+    MEAL_STATUS_OPTIONS,
     PLATFORMS,
     SERVICE_LOG_FEEDING,
     SERVICE_REFILL_HOPPER,
+    SERVICE_SET_MEAL_STATUS,
     SERVICE_START_HEAT_CYCLE,
 )
 from .coordinator import PetCareCoordinator
@@ -45,6 +48,14 @@ SERVICE_START_HEAT_CYCLE_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_ENTRY_ID): cv.string,
         vol.Optional(ATTR_START_DATE): cv.string,
+    }
+)
+
+SERVICE_SET_MEAL_STATUS_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_ENTRY_ID): cv.string,
+        vol.Required(ATTR_MEAL): vol.In(MEAL_ORDER),
+        vol.Required(ATTR_STATUS): vol.In(MEAL_STATUS_OPTIONS),
     }
 )
 
@@ -90,6 +101,13 @@ def _register_services(hass: HomeAssistant) -> None:
         coordinator = _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
         await coordinator.async_start_heat_cycle(start_date=call.data.get(ATTR_START_DATE))
 
+    async def handle_set_meal_status(call: ServiceCall) -> None:
+        coordinator = _resolve_coordinator(hass, call.data.get(ATTR_ENTRY_ID))
+        await coordinator.async_set_meal_status(
+            meal=call.data[ATTR_MEAL],
+            status=call.data[ATTR_STATUS],
+        )
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_LOG_FEEDING,
@@ -108,11 +126,22 @@ def _register_services(hass: HomeAssistant) -> None:
         handle_start_heat_cycle,
         schema=SERVICE_START_HEAT_CYCLE_SCHEMA,
     )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_MEAL_STATUS,
+        handle_set_meal_status,
+        schema=SERVICE_SET_MEAL_STATUS_SCHEMA,
+    )
 
 
 def _unregister_services(hass: HomeAssistant) -> None:
     """Unregister domain services when no entries remain."""
-    for service in (SERVICE_LOG_FEEDING, SERVICE_REFILL_HOPPER, SERVICE_START_HEAT_CYCLE):
+    for service in (
+        SERVICE_LOG_FEEDING,
+        SERVICE_REFILL_HOPPER,
+        SERVICE_START_HEAT_CYCLE,
+        SERVICE_SET_MEAL_STATUS,
+    ):
         if hass.services.has_service(DOMAIN, service):
             hass.services.async_remove(DOMAIN, service)
 

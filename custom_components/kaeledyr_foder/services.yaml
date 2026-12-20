@@ -70,3 +70,35 @@ start_heat_cycle:
       example: "2026-05-01"
       selector:
         text:
+
+set_meal_status:
+  name: Sæt måltidsstatus
+  description: Sætter status for et måltid (afventer, fodret, misset eller sprunget over).
+  fields:
+    entry_id:
+      name: Kæledyr (entry_id)
+      description: Config entry ID for kæledyret. Valgfri hvis kun ét kæledyr er oprettet.
+      required: false
+      selector:
+        text:
+    meal:
+      name: Måltid
+      description: Hvilket måltid status skal sættes for.
+      required: true
+      selector:
+        select:
+          options:
+            - morning
+            - midday
+            - evening
+    status:
+      name: Status
+      description: Ny status for måltidet.
+      required: true
+      selector:
+        select:
+          options:
+            - pending
+            - done
+            - missed
+            - skipped

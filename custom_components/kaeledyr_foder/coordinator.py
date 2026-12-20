@@ -31,6 +31,7 @@ from .const import (
     CONF_FEEDER_WEIGHT_ENTITY,
     CONF_FEEDING_GOAL,
     CONF_FEEDING_TOLERANCE_G,
+    CONF_FOOD_TYPES,
     CONF_HEAT_CALENDAR_ENTITY,
     CONF_HEAT_DURATION_DAYS,
     CONF_HEAT_INTERVAL_MONTHS,
@@ -51,6 +52,7 @@ from .const import (
     DEFAULT_EVENING_TIME,
     DEFAULT_FEEDING_GOAL,
     DEFAULT_FEEDING_TOLERANCE_G,
+    DEFAULT_FOOD_TYPES,
     DEFAULT_HEAT_DURATION_DAYS,
     DEFAULT_HEAT_INTERVAL_MONTHS,
     DEFAULT_HOPPER_CAPACITY_G,
@@ -83,6 +85,7 @@ from .const import (
     MEAL_STATUS_DISABLED,
     MEAL_STATUS_DONE,
     MEAL_STATUS_MISSED,
+    MEAL_STATUS_OPTIONS,
     MEAL_STATUS_PENDING,
     MEAL_STATUS_SKIPPED,
 )
@@ -143,6 +146,24 @@ def calculate_age_months(birth_date: date | None, today: date) -> int | None:
     return max(0, months)
 
 
+def parse_food_types(value: str | list[str] | None) -> list[str]:
+    """Parse comma-separated or list food types, falling back to defaults."""
+    raw_items: list[Any]
+    if isinstance(value, list):
+        raw_items = value
+    elif isinstance(value, str):
+        raw_items = value.split(",")
+    else:
+        raw_items = []
+
+    items: list[str] = []
+    for item in raw_items:
+        cleaned = str(item).strip()
+        if cleaned and cleaned not in items:
+            items.append(cleaned)
+    return items if items else list(DEFAULT_FOOD_TYPES)
+
+
 @dataclass
 class PetCareSnapshot:
     """Computed state snapshot exposed to entities."""
@@ -179,6 +200,8 @@ class PetCareSnapshot:
     pet_weight_kg: float
     target_weight_kg: float
     feeding_goal: str
+    food_type: str
+    food_type_options: list[str]
     kcal_per_100g: float
     planned_kcal_per_day: float
     recommended_kcal_per_day: float | None
@@ -266,12 +289,33 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
         feedings_today = int(stored.get("feedings_today", 0))
         feeding_log = list(stored.get("feeding_log_today", []))
 
+        raw_statuses = stored.get("meal_statuses", {})
+        raw_manual = stored.get("meal_status_manual", {})
+        meal_statuses = {
+            meal: (
+                str(raw_statuses.get(meal))
+                if isinstance(raw_statuses, dict) and raw_statuses.get(meal) in MEAL_STATUS_OPTIONS
+                else MEAL_STATUS_PENDING
+            )
+            for meal in MEAL_ORDER
+        }
+        meal_status_manual = {
+            meal: bool(raw_manual.get(meal, False)) if isinstance(raw_manual, dict) else False
+            for meal in MEAL_ORDER
+        }
+
         if last_reset != today_str:
             fed_today_g = 0.0
             feedings_today = 0
             feeding_log = []
             meals_skipped = {meal: False for meal in MEAL_ORDER}
+            meal_statuses = {meal: MEAL_STATUS_PENDING for meal in MEAL_ORDER}
+            meal_status_manual = {meal: False for meal in MEAL_ORDER}
             last_reset = today_str
+
+        food_type_options = parse_food_types(cfg.get(CONF_FOOD_TYPES))
+        saved_food_type = str(stored.get("food_type", "")).strip()
+        food_type = saved_food_type if saved_food_type in food_type_options else food_type_options[0]
 
         stored_heat_start = stored.get("last_heat_start_date")
         cfg_heat_start = cfg.get(CONF_HEAT_LAST_START)
@@ -292,9 +336,12 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
                 stored.get("target_weight_kg", cfg.get(CONF_TARGET_WEIGHT_KG, DEFAULT_TARGET_WEIGHT_KG))
             ),
             "feeding_goal": str(stored.get("feeding_goal", cfg.get(CONF_FEEDING_GOAL, DEFAULT_FEEDING_GOAL))),
+            "food_type": food_type,
             "schedule_enabled": bool(stored.get("schedule_enabled", True)),
             "meals_enabled": {meal: bool(meals_enabled.get(meal, True)) for meal in MEAL_ORDER},
             "meals_skipped_today": {meal: bool(meals_skipped.get(meal, False)) for meal in MEAL_ORDER},
+            "meal_statuses": meal_statuses,
+            "meal_status_manual": meal_status_manual,
             "fed_today_g": fed_today_g,
             "feedings_today": feedings_today,
             "feeding_log_today": feeding_log,
@@ -381,12 +428,14 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
         await self.async_reset_daily_counters()
 
     async def async_reset_daily_counters(self) -> None:
-        """Reset daily feeding log, counters, and one-day skip flags."""
+        """Reset daily feeding log, counters, meal statuses, and one-day skip flags."""
         had_skipped = any(self._state["meals_skipped_today"].values())
         self._state["fed_today_g"] = 0.0
         self._state["feedings_today"] = 0
         self._state["feeding_log_today"] = []
         self._state["meals_skipped_today"] = {meal: False for meal in MEAL_ORDER}
+        self._state["meal_statuses"] = {meal: MEAL_STATUS_PENDING for meal in MEAL_ORDER}
+        self._state["meal_status_manual"] = {meal: False for meal in MEAL_ORDER}
         self._state["last_reset_date"] = dt_util.now().date().isoformat()
         await self._async_commit(publish_schedule=had_skipped)
 
@@ -520,20 +569,33 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
                 if fed_today_g >= (idx * grams_per_meal - tolerance):
                     done_by_grams = idx
                     break
-        done_count = max(feedings_today, done_by_grams)
+
+        stored_statuses = self._state.get("meal_statuses", {})
+        manual_flags = self._state.get("meal_status_manual", {})
+        unattributed_feedings = sum(
+            1 for entry in self._state["feeding_log_today"] if entry.get("meal") not in MEAL_ORDER
+        )
+        explicit_done = sum(1 for m in MEAL_ORDER if stored_statuses.get(m) == MEAL_STATUS_DONE)
+        unattributed_done = max(unattributed_feedings, max(0, done_by_grams - explicit_done))
 
         meal_statuses: dict[str, str] = {}
-        active_order = 0
         for meal in MEAL_ORDER:
-            if not schedule_enabled or not meals_enabled.get(meal, False):
-                meal_statuses[meal] = MEAL_STATUS_DISABLED
-                continue
             if meals_skipped.get(meal, False):
                 meal_statuses[meal] = MEAL_STATUS_SKIPPED
                 continue
-            active_order += 1
-            if done_count >= active_order:
+            if not schedule_enabled or not meals_enabled.get(meal, False):
+                meal_statuses[meal] = MEAL_STATUS_DISABLED
+                continue
+            stored_status = stored_statuses.get(meal, MEAL_STATUS_PENDING)
+            if stored_status in (MEAL_STATUS_DONE, MEAL_STATUS_MISSED, MEAL_STATUS_SKIPPED):
+                meal_statuses[meal] = stored_status
+                continue
+            if manual_flags.get(meal, False):
+                meal_statuses[meal] = MEAL_STATUS_PENDING
+                continue
+            if unattributed_done > 0:
                 meal_statuses[meal] = MEAL_STATUS_DONE
+                unattributed_done -= 1
                 continue
             meal_t = parse_time_str(meal_times[meal], DEFAULT_MORNING_TIME)
             meal_dt = datetime.combine(today, meal_t, tzinfo=current_dt.tzinfo)
@@ -662,6 +724,8 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
             pet_weight_kg=round(pet_weight, 1),
             target_weight_kg=round(target_weight, 1),
             feeding_goal=goal,
+            food_type=str(self._state["food_type"]),
+            food_type_options=parse_food_types(cfg.get(CONF_FOOD_TYPES)),
             kcal_per_100g=round(kcal_per_100g, 0),
             planned_kcal_per_day=planned_kcal,
             recommended_kcal_per_day=recommended_kcal,
@@ -750,6 +814,10 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
         # Keep log bounded
         if len(self._state["feeding_log_today"]) > 20:
             self._state["feeding_log_today"] = self._state["feeding_log_today"][-20:]
+
+        if meal in MEAL_ORDER:
+            self._state["meal_statuses"][meal] = MEAL_STATUS_DONE
+            self._state["meal_status_manual"][meal] = True
 
         await self._async_commit(publish_schedule=False)
 
@@ -856,8 +924,21 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
         self._state["meals_skipped_today"][meal] = bool(skipped)
         await self._async_commit(publish_schedule=True)
 
+    async def async_set_meal_status(self, meal: str, status: str) -> None:
+        """Explicitly set a meal's status for today."""
+        if meal in MEAL_ORDER and status in MEAL_STATUS_OPTIONS:
+            self._state["meal_statuses"][meal] = status
+            self._state["meal_status_manual"][meal] = True
+            await self._async_commit(publish_schedule=False)
+
     async def async_set_feeding_goal(self, goal: str) -> None:
         """Set the nutrition goal."""
         if goal in GOAL_RER_FACTORS:
             self._state["feeding_goal"] = goal
+            await self._async_commit(publish_schedule=False)
+
+    async def async_set_food_type(self, food_type: str) -> None:
+        """Set the active food type."""
+        if food_type in parse_food_types(self.cfg.get(CONF_FOOD_TYPES)):
+            self._state["food_type"] = food_type
             await self._async_commit(publish_schedule=False)

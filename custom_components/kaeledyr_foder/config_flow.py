@@ -20,6 +20,7 @@ from .const import (
     CONF_FEEDER_WEIGHT_ENTITY,
     CONF_FEEDING_GOAL,
     CONF_FEEDING_TOLERANCE_G,
+    CONF_FOOD_TYPES,
     CONF_HEAT_CALENDAR_ENTITY,
     CONF_HEAT_DURATION_DAYS,
     CONF_HEAT_INTERVAL_MONTHS,
@@ -40,6 +41,7 @@ from .const import (
     DEFAULT_EVENING_TIME,
     DEFAULT_FEEDING_GOAL,
     DEFAULT_FEEDING_TOLERANCE_G,
+    DEFAULT_FOOD_TYPES_STR,
     DEFAULT_HEAT_DURATION_DAYS,
     DEFAULT_HEAT_INTERVAL_MONTHS,
     DEFAULT_HOPPER_CAPACITY_G,
@@ -309,7 +311,13 @@ class PetCareOptionsFlow(OptionsFlow):
         defaults = user_input or self._options
         schema = vol.Schema(
             {
-                vol.Optional(CONF_BIRTH_DATE, default=defaults.get(CONF_BIRTH_DATE, "")): selector.TextSelector(),
+                vol.Optional(
+                    CONF_BIRTH_DATE, default=defaults.get(CONF_BIRTH_DATE, "")
+                ): selector.TextSelector(),
+                vol.Optional(
+                    CONF_FOOD_TYPES,
+                    default=defaults.get(CONF_FOOD_TYPES) or DEFAULT_FOOD_TYPES_STR,
+                ): selector.TextSelector(),
                 vol.Required(
                     CONF_KCAL_PER_100G,
                     default=defaults.get(CONF_KCAL_PER_100G, DEFAULT_KCAL_PER_100G),

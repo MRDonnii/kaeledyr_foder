@@ -13,6 +13,7 @@ from custom_components.kaeledyr_foder.const import (
     CONF_EVENING_TIME,
     CONF_FEEDING_GOAL,
     CONF_FEEDING_TOLERANCE_G,
+    CONF_FOOD_TYPES,
     CONF_HEAT_DURATION_DAYS,
     CONF_HEAT_INTERVAL_MONTHS,
     CONF_HEAT_LAST_START,
@@ -214,6 +215,7 @@ async def test_options_flow_enable_heat_cycle(hass: HomeAssistant) -> None:
         result["flow_id"],
         {
             CONF_BIRTH_DATE: "2024-02-01",
+            CONF_FOOD_TYPES: "Dry, Wet, Light, Senior",
             CONF_KCAL_PER_100G: 360,
             CONF_MORNING_TIME: "08:00",
             CONF_MIDDAY_TIME: "13:00",
@@ -236,5 +238,6 @@ async def test_options_flow_enable_heat_cycle(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_ENABLE_HEAT_CYCLE] is True
+    assert entry.options[CONF_FOOD_TYPES] == "Dry, Wet, Light, Senior"
     assert entry.options[CONF_MORNING_TIME] == "08:00"
     assert entry.options[CONF_HEAT_INTERVAL_MONTHS] == 6.5

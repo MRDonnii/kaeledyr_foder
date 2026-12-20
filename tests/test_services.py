@@ -5,16 +5,25 @@ from __future__ import annotations
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 
 from custom_components.kaeledyr_foder.const import (
     ATTR_ENTRY_ID,
     ATTR_GRAMS,
     ATTR_MEAL,
     ATTR_START_DATE,
+    ATTR_STATUS,
     DOMAIN,
     MEAL_EVENING,
+    MEAL_MIDDAY,
+    MEAL_MORNING,
+    MEAL_STATUS_DONE,
+    MEAL_STATUS_MISSED,
+    MEAL_STATUS_PENDING,
+    MEAL_STATUS_SKIPPED,
     SERVICE_LOG_FEEDING,
     SERVICE_REFILL_HOPPER,
+    SERVICE_SET_MEAL_STATUS,
     SERVICE_START_HEAT_CYCLE,
 )
 from tests.conftest import make_mock_entry
@@ -50,6 +59,32 @@ async def test_services_single_pet(hass: HomeAssistant) -> None:
     )
     assert coord.data.heat_last_start_date == "2026-07-01"
 
+    # log_feeding with meal=evening automatically sets evening_meal_status to done
+    registry = er.async_get(hass)
+    evening_sensor = registry.async_get_entity_id("sensor", DOMAIN, "solo_pet_evening_meal_status")
+    morning_sensor = registry.async_get_entity_id("sensor", DOMAIN, "solo_pet_morning_meal_status")
+    midday_sensor = registry.async_get_entity_id("sensor", DOMAIN, "solo_pet_midday_meal_status")
+    assert evening_sensor and morning_sensor and midday_sensor
+    assert hass.states.get(evening_sensor).state == MEAL_STATUS_DONE
+
+    # set_meal_status updates status directly (single pet auto-resolves entry_id)
+    for status in (MEAL_STATUS_PENDING, MEAL_STATUS_MISSED, MEAL_STATUS_SKIPPED, MEAL_STATUS_DONE):
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_SET_MEAL_STATUS,
+            {ATTR_MEAL: MEAL_MORNING, ATTR_STATUS: status},
+            blocking=True,
+        )
+        assert hass.states.get(morning_sensor).state == status
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_MEAL_STATUS,
+        {ATTR_MEAL: MEAL_MIDDAY, ATTR_STATUS: MEAL_STATUS_PENDING},
+        blocking=True,
+    )
+    assert hass.states.get(midday_sensor).state == MEAL_STATUS_PENDING
+
 
 async def test_services_multiple_pets_require_entry_id(hass: HomeAssistant) -> None:
     """When multiple pets exist, services require entry_id and validate it."""
@@ -80,3 +115,19 @@ async def test_services_multiple_pets_require_entry_id(hass: HomeAssistant) -> N
     )
     assert hass.data[DOMAIN]["pet_one"].data.fed_today_g == 0.0
     assert hass.data[DOMAIN]["pet_two"].data.fed_today_g == 75.0
+
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_SET_MEAL_STATUS,
+            {ATTR_MEAL: MEAL_MORNING, ATTR_STATUS: MEAL_STATUS_DONE},
+            blocking=True,
+        )
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_MEAL_STATUS,
+        {ATTR_ENTRY_ID: "pet_one", ATTR_MEAL: MEAL_MIDDAY, ATTR_STATUS: MEAL_STATUS_DONE},
+        blocking=True,
+    )
+    assert hass.data[DOMAIN]["pet_one"].data.meal_statuses[MEAL_MIDDAY] == MEAL_STATUS_DONE

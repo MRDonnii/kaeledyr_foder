@@ -17,6 +17,11 @@ FEEDING_GOAL_DESCRIPTION = SelectEntityDescription(
     options=FEEDING_GOALS,
 )
 
+FOOD_TYPE_DESCRIPTION = SelectEntityDescription(
+    key="food_type",
+    icon="mdi:food-variant",
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -25,7 +30,12 @@ async def async_setup_entry(
 ) -> None:
     """Set up Kæledyr & Foder select entities."""
     coordinator: PetCareCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([PetCareFeedingGoalSelect(coordinator)])
+    async_add_entities(
+        [
+            PetCareFeedingGoalSelect(coordinator),
+            PetCareFoodTypeSelect(coordinator),
+        ]
+    )
 
 
 class PetCareFeedingGoalSelect(PetCareEntity, SelectEntity):
@@ -44,3 +54,26 @@ class PetCareFeedingGoalSelect(PetCareEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         """Change the feeding goal."""
         await self.coordinator.async_set_feeding_goal(option)
+
+
+class PetCareFoodTypeSelect(PetCareEntity, SelectEntity):
+    """Select entity for the pet's active food type."""
+
+    entity_description = FOOD_TYPE_DESCRIPTION
+
+    def __init__(self, coordinator: PetCareCoordinator) -> None:
+        super().__init__(coordinator, FOOD_TYPE_DESCRIPTION.key)
+
+    @property
+    def options(self) -> list[str]:
+        """Return available food types."""
+        return self.coordinator.data.food_type_options
+
+    @property
+    def current_option(self) -> str:
+        """Return currently selected food type."""
+        return self.coordinator.data.food_type
+
+    async def async_select_option(self, option: str) -> None:
+        """Change the active food type."""
+        await self.coordinator.async_set_food_type(option)
