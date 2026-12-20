@@ -1,13 +1,30 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="Kæledyr &amp; Foder — Home Assistant HACS-integration" width="100%">
-</p>
+![Kæledyr & Foder logo](assets/logo.png)
 
-# Kæledyr & Foder (`kaeledyr_foder`)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://hacs.xyz/)
+[![CI](https://img.shields.io/github/actions/workflow/status/MRDonnii/kaeledyr_foder/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/MRDonnii/kaeledyr_foder/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/MRDonnii/kaeledyr_foder?include_prereleases&style=for-the-badge)](https://github.com/MRDonnii/kaeledyr_foder/releases)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Integration-18BCF2.svg?style=for-the-badge&logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
 
-En komplet, 100 % lokal **Home Assistant HACS-integration** til styring af foderbeholder, fodringsskemaer, smart-foderautomat, kalorie- og rationsberegning samt valgfri løbetidscyklus-tracker.
+# Kæledyr & Foder
 
-Integrationen understøtter **ét eller flere kæledyr** (én konfiguration pr. kæledyr), hvor hvert kæledyr får sin egen enhed og sit eget sæt entiteter.
+**Kæledyr & Foder** er en 100 % lokal Home Assistant-integration (HACS), der samler fodringsskemaer, foderbeholdning, smart-foderautomater, vandskål, medicin og daglige pasningsopgaver for ét eller flere kæledyr.
 
+---
+
+## Hvad gør den & hvad bruges den til?
+
+I en travl familie opstår spørgsmålet næsten hver dag: *"Har hunden fået aftensmad?"* eller *"Hvor mange dage er der tilbage i fodersækken?"*.
+
+- **Undgå dobbeltfodring og glemte måltider:** Registrér hvert måltid med ét tryk på dashboardet eller automatisk fra en smart-foderautomat, så hele familien straks kan se status.
+- **Altid styr på foderlageret:** Trækker automatisk gram pr. måltid fra posens vægt og giver besked i god tid, før du løber tør.
+- **Vand, medicin og rutiner samlet ét sted:** Hold styr på vandskift, vitaminer, loppekur og ekstra opgaver — pr. kæledyr.
+- **Hvem er den til?** Hunde- og katteejere (og familier med flere kæledyr) der vil gøre den daglige pasning enkel og overskuelig.
+
+## Tilhørende dashboard-kort
+
+Integrationen har sit eget skræddersyede Lovelace-kort i kortpakken **[MRDonnii/ha-smart-home-cards](https://github.com/MRDonnii/ha-smart-home-cards)** (installeres nemt via HACS):
+
+- **Dedikeret kort:** `custom:ha-pet-care-card` — viser live-status, nøgletal og hurtige betjeningsknapper i et gennemført, mobilvenligt design.
 ---
 
 ## Funktioner
