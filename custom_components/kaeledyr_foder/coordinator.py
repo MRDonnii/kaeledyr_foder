@@ -815,9 +815,19 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
         if len(self._state["feeding_log_today"]) > 20:
             self._state["feeding_log_today"] = self._state["feeding_log_today"][-20:]
 
-        if meal in MEAL_ORDER:
-            self._state["meal_statuses"][meal] = MEAL_STATUS_DONE
-            self._state["meal_status_manual"][meal] = True
+        target_meal = meal if meal in MEAL_ORDER else None
+        if target_meal is None:
+            for m in MEAL_ORDER:
+                if (
+                    self._state["meals_enabled"].get(m, False)
+                    and not self._state["meals_skipped_today"].get(m, False)
+                    and self._state["meal_statuses"].get(m) in (MEAL_STATUS_PENDING, MEAL_STATUS_MISSED)
+                ):
+                    target_meal = m
+                    break
+        if target_meal in MEAL_ORDER:
+            self._state["meal_statuses"][target_meal] = MEAL_STATUS_DONE
+            self._state["meal_status_manual"][target_meal] = True
 
         await self._async_commit(publish_schedule=False)
 
