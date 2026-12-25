@@ -803,18 +803,6 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
         self._state["hopper_remaining_g"] = max(0.0, round(float(self._state["hopper_remaining_g"]) - amount, 1))
         self._state["fed_today_g"] = round(float(self._state["fed_today_g"]) + amount, 1)
         self._state["feedings_today"] = int(self._state["feedings_today"]) + 1
-        self._state["feeding_log_today"].append(
-            {
-                "time": dt_util.now().strftime("%H:%M"),
-                "meal": meal or "manual",
-                "grams": amount,
-                "source": source,
-            }
-        )
-        # Keep log bounded
-        if len(self._state["feeding_log_today"]) > 20:
-            self._state["feeding_log_today"] = self._state["feeding_log_today"][-20:]
-
         target_meal = meal if meal in MEAL_ORDER else None
         if target_meal is None:
             for m in MEAL_ORDER:
@@ -828,6 +816,19 @@ class PetCareCoordinator(DataUpdateCoordinator[PetCareSnapshot]):
         if target_meal in MEAL_ORDER:
             self._state["meal_statuses"][target_meal] = MEAL_STATUS_DONE
             self._state["meal_status_manual"][target_meal] = True
+
+        # Log the meal this feeding was assigned to, so build_snapshot does not count it twice
+        self._state["feeding_log_today"].append(
+            {
+                "time": dt_util.now().strftime("%H:%M"),
+                "meal": target_meal or meal or "manual",
+                "grams": amount,
+                "source": source,
+            }
+        )
+        # Keep log bounded
+        if len(self._state["feeding_log_today"]) > 20:
+            self._state["feeding_log_today"] = self._state["feeding_log_today"][-20:]
 
         await self._async_commit(publish_schedule=False)
 

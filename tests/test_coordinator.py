@@ -281,3 +281,22 @@ async def test_meal_status_persistence_and_midnight_reset(hass: HomeAssistant) -
     assert snap.meal_statuses[MEAL_MORNING] == MEAL_STATUS_PENDING
     assert snap.meal_statuses[MEAL_MIDDAY] == MEAL_STATUS_PENDING
     assert snap.meal_statuses[MEAL_EVENING] == MEAL_STATUS_PENDING
+
+
+async def test_feeder_feeding_marks_only_one_meal_done(hass: HomeAssistant) -> None:
+    """One automatic feeding must complete exactly one meal, not two."""
+    hass.states.async_set("sensor.feeder_weight_today", "0")
+    entry = make_mock_entry(hopper_capacity_g=1200.0, feeder_weight_entity="sensor.feeder_weight_today")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coord: PetCareCoordinator = hass.data[DOMAIN][entry.entry_id]
+    grams = coord._effective_grams_per_meal()
+
+    for number, meal in enumerate((MEAL_MORNING, MEAL_MIDDAY, MEAL_EVENING), start=1):
+        hass.states.async_set("sensor.feeder_weight_today", str(grams * number))
+        await hass.async_block_till_done()
+        statuses = coord.build_snapshot(datetime(2026, 12, 25, 0, 5, tzinfo=UTC)).meal_statuses
+        assert [s for s in statuses.values()].count(MEAL_STATUS_DONE) == number
+        assert statuses[meal] == MEAL_STATUS_DONE
+        assert coord.data.feeding_log_today[-1]["meal"] == meal
